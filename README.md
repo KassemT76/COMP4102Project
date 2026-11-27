@@ -1,44 +1,56 @@
 # Cavity Detection in Dental X-rays
 
-This project compares two U-Net models for pixel-level cavity detection in panoramic dental X-rays:
+This project compares three models for pixel-level cavity detection in panoramic dental X-rays:
 
-- U-Net with a randomly initialized ResNet-34 encoder
-- U-Net with an ImageNet-pretrained ResNet-34 encoder
+- U-Net with a VGG16 encoder (`vgg16_bn`)
+- U-Net with a ResNet34 encoder
+- SegFormer with a MiT-B2 encoder
 
-The models are trained with 10%, 25%, 50%, and 100% of the training data. The dataset is DC1000 (497 training and 100 test images). Because it has no official validation split, the notebook uses 15% of the training set for validation.
+We used the DC1000 dataset, with 2,389 training crops, 30 full panoramas for validation and 100 full panoramas for testing. All three models start with ImageNet-pretrained encoders and are trained for 6,000 steps.
 
 ## Setup
 
-From the project directory, create a virtual environment:
+Use Python 3.11 or later. Extract the submission ZIP, then create a virtual environment and install the packages from that folder:
 
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-python -m pip install --upgrade pip
-python -m pip install jupyter ipykernel
-python -m ipykernel install --user --name cavity-detection --display-name "Cavity Detection"
+```powershell
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m ipykernel install --user --name cavity-detection --display-name "Cavity Detection"
 ```
+
+These commands are for Windows. On macOS or Linux, use `.venv/bin/python` instead of `.\.venv\Scripts\python.exe`.
+
+For GPU training, install a CUDA build of PyTorch that works with your GPU and driver. The [PyTorch installation page](https://pytorch.org/get-started/locally/) has the commands for this.
 
 ## Dataset
-!!TODO ADD DATASET TO REPO
-Download and extract DC1000 so it has this structure:
+
+Download our [DC1000 dataset copy](https://files.kassemtaha.com/public/share/v4E-__a_Z-G2s81hJxeIQw) and extract it beside the notebook. The folders used by the code should look like this:
 
 ```text
-data/DC1000/
-├── train/
-│   ├── images/
-│   └── masks/
-└── test/
-    ├── images/
-    └── masks/
+DC1000_dataset/
+└── data/
+    ├── train/
+    │   ├── images/
+    │   └── labels/
+    ├── org_train_dataset/
+    │   ├── images/
+    │   └── labels_clean/
+    └── org_test_dataset/
+        ├── images/
+        └── labels/
 ```
 
-Update `DATA_ROOT` in the notebook if the dataset is stored elsewhere.
+Update `DATA_ROOT` in the notebook if the dataset is stored somewhere else. The dataset is also linked in the authors' [MLUA repository](https://github.com/Zzz512/MLUA#dc1000-dataset-download).
 
 ## Running the notebook
 
 1. Open `cavity_detection.ipynb` in VS Code.
 2. Select the **Cavity Detection** Python kernel.
-3. Run every cell from top to bottom.
+3. Check `DATA_ROOT` and leave `SMOKE_TEST = False` for the full experiment.
+4. Run the cells from top to bottom.
 
-The notebook installs its remaining Python packages with pip. GPU acceleration is used automatically when CUDA is available. For a local GPU, make sure the PyTorch CUDA build is compatible with the installed driver.
+The notebook installs its remaining packages with pip and uses CUDA automatically when available. The first run also downloads the pretrained encoder weights. For a quick check, `SMOKE_TEST = True` reduces training to 20 steps and uses smaller validation and test sets.
+
+## Report
+
+The final report PDF is included in the submission ZIP and contains the experiments, figures, results and discussion.
